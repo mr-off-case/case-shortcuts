@@ -1,0 +1,50 @@
+{
+  "name": "Ask CASE",
+  "version": "2.0.0",
+  "purpose": "Action Button + Share Sheet shortcut for CASE/Hermes",
+  "endpoint": "https://case.mr-off.com/case/shortcut",
+  "headers": {
+    "Authorization": "Bearer <PASTE_DEDICATED_CASE_SHORTCUT_TOKEN>",
+    "Accept": "application/json",
+    "Content-Type": "application/json"
+  },
+  "share_sheet": {
+    "enabled": true,
+    "accepted_types": ["Text", "URLs", "Rich Text", "PDFs", "Files"],
+    "fallback_behavior": "If no Shortcut Input, use Dictate Text in Russian, then Ask for Input if dictation is empty."
+  },
+  "quick_request_body": {
+    "text": "${query}",
+    "mode": "quick",
+    "source": "ios-shortcut",
+    "conversation_id": "iphone-action",
+    "response_format": "voice_short",
+    "max_chars": 700
+  },
+  "response_fields": ["ok", "answer", "speak", "conversation_id", "action"],
+  "flow": [
+    "If Shortcut Input has any value: set query to Shortcut Input and isShare=true.",
+    "Otherwise Dictate Text, language Russian, stop after pause.",
+    "If Dictated Text is empty: Ask for Input with prompt 'Что спросить?'.",
+    "POST JSON to /case/shortcut.",
+    "Read ok, answer, speak, action from JSON response.",
+    "If ok=false: Speak speak, Show Result answer, Stop Shortcut.",
+    "If speak is empty: set speak=answer.",
+    "Speak Text speak.",
+    "Show Result answer.",
+    "Choose from Menu: Ещё / Скопировать / Открыть Telegram / Стоп."
+  ],
+  "menu": {
+    "Ещё": "Run Shortcut Ask CASE",
+    "Скопировать": "Copy answer to Clipboard",
+    "Открыть Telegram": "Open App Telegram",
+    "Стоп": "Stop Shortcut"
+  },
+  "future_actions": [
+    "create_reminder",
+    "create_calendar_event",
+    "open_url",
+    "copy_to_clipboard",
+    "save_note"
+  ]
+}
