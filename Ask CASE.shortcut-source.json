@@ -1,0 +1,88 @@
+{
+  "shortcut_name": "Ask CASE",
+  "version": "2.0.0",
+  "endpoint": "https://case.mr-off.com/case/shortcut",
+  "required_secret": {
+    "name": "CASE Shortcut Bearer token",
+    "where_to_paste": "Shortcuts → Ask CASE → Get Contents of URL → Headers → Authorization",
+    "format": "Bearer <token>",
+    "do_not_commit": true
+  },
+  "shortcut_settings": {
+    "show_in_share_sheet": true,
+    "accepted_input_types": ["Text", "URLs", "Rich Text", "PDFs", "Files"],
+    "action_button_target": true
+  },
+  "actions_human_blueprint": [
+    {
+      "title": "If Shortcut Input has any value",
+      "then": [
+        "Set Variable query = Shortcut Input",
+        "Set Variable source = ios-share"
+      ],
+      "otherwise": [
+        "Dictate Text: Russian, Stop Listening After Pause",
+        "If Dictated Text has value: Set Variable query = Dictated Text",
+        "Otherwise: Ask for Input 'Что спросить?' → Set Variable query",
+        "Set Variable source = ios-shortcut"
+      ]
+    },
+    {
+      "title": "Get Contents of URL",
+      "url": "https://case.mr-off.com/case/shortcut",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer <PASTE_TOKEN_ON_MAC>",
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      },
+      "json_body": {
+        "text": "Variable: query",
+        "mode": "quick",
+        "source": "Variable: source",
+        "conversation_id": "iphone-action",
+        "response_format": "voice_short",
+        "max_chars": 700
+      }
+    },
+    {
+      "title": "Parse response",
+      "steps": [
+        "Get Dictionary Value ok from Contents of URL → ok",
+        "Get Dictionary Value answer from Contents of URL → answer",
+        "Get Dictionary Value speak from Contents of URL → speak",
+        "Get Dictionary Value action from Contents of URL → action"
+      ]
+    },
+    {
+      "title": "Error handling",
+      "steps": [
+        "If ok is false: Speak Text speak; Show Result answer; Stop Shortcut",
+        "If speak has no value: Set speak = answer"
+      ]
+    },
+    {
+      "title": "Output and menu",
+      "steps": [
+        "Speak Text speak",
+        "Show Result answer",
+        "Choose from Menu: Ещё / Скопировать / Открыть Telegram / Стоп",
+        "Ещё → Run Shortcut Ask CASE",
+        "Скопировать → Copy answer to Clipboard",
+        "Открыть Telegram → Open App Telegram",
+        "Стоп → Stop Shortcut"
+      ]
+    }
+  ],
+  "server_response_contract": {
+    "ok": true,
+    "answer": "screen text",
+    "speak": "speech text",
+    "conversation_id": "iphone-action",
+    "action": {"type": "answer_only"}
+  },
+  "notes": [
+    "Apple does not support generating signed iCloud Shortcut install links from Linux.",
+    "Build once on Mac in Shortcuts.app, then Share → Copy iCloud Link, then install on iPhone."
+  ]
+}
